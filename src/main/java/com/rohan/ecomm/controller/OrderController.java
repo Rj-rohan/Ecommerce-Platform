@@ -6,7 +6,7 @@ import com.rohan.ecomm.entity.OrderStatus;
 import com.rohan.ecomm.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,25 +22,29 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<Order> placeOrder(@AuthenticationPrincipal UserDetails userDetails,
-                                            @Valid @RequestBody OrderRequest request) {
-        return ResponseEntity.ok(orderService.placeOrder(userDetails.getUsername(), request));
+    @ResponseStatus(HttpStatus.CREATED)
+    public Order placeOrder(@AuthenticationPrincipal UserDetails userDetails,
+                            @Valid @RequestBody OrderRequest request) {
+        return orderService.placeOrder(userDetails.getUsername(), request);
     }
 
     @GetMapping
-    public ResponseEntity<List<Order>> getMyOrders(@AuthenticationPrincipal UserDetails userDetails) {
-        return ResponseEntity.ok(orderService.getOrdersByUser(userDetails.getUsername()));
+    @ResponseStatus(HttpStatus.OK)
+    public List<Order> getMyOrders(@AuthenticationPrincipal UserDetails userDetails) {
+        return orderService.getOrdersByUser(userDetails.getUsername());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrder(@AuthenticationPrincipal UserDetails userDetails,
-                                          @PathVariable Long id) {
-        return ResponseEntity.ok(orderService.getOrderById(id, userDetails.getUsername()));
+    @ResponseStatus(HttpStatus.OK)
+    public Order getOrder(@AuthenticationPrincipal UserDetails userDetails,
+                          @PathVariable Long id) {
+        return orderService.getOrderById(id, userDetails.getUsername());
     }
 
     @PutMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.OK)
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Order> updateStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
-        return ResponseEntity.ok(orderService.updateOrderStatus(id, status));
+    public Order updateStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
+        return orderService.updateOrderStatus(id, status);
     }
 }
